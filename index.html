@@ -103,7 +103,7 @@ button:disabled{opacity:.45;cursor:default}
 #ttx{position:absolute;inset:0;z-index:4;background:#000;display:none;padding:22px 30px 18px;font:21px/1.05 var(--ttx);color:#fff;grid-template-rows:auto auto minmax(0,1fr) auto}
 .screen.txt #ttx{display:grid}
 .th{display:flex;justify-content:space-between;gap:12px;color:#fff;white-space:nowrap}.th b{color:var(--y);font-weight:400}
-.tt{margin:6px 0 8px;padding:2px 8px;background:#00c8ff;color:#000;font-size:26px;display:flex;justify-content:space-between}
+.tt{margin:6px 0 8px;padding:2px 8px;background:#00c8ff;color:#000;font-size:24px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;white-space:nowrap}.tt span:last-child{font-size:20px}
 .tr{display:grid;gap:0 18px;align-content:start;overflow:hidden}
 .tr.two{grid-template-columns:1fr 1fr}
 .tr>span{margin-bottom:2px}
@@ -279,7 +279,7 @@ textarea{min-height:120px;resize:vertical}
     <div class="frow g-only"><span>Calendario dei gironi</span><div class="seg" data-k="gar"><button data-v="false">Solo andata</button><button data-v="true">Andata e ritorno</button></div></div>
     <div class="frow g-only"><span>Qualificate per girone</span><div class="step" data-k="q"><button data-d="-1" aria-label="Meno qualificate">−</button><output></output><button data-d="1" aria-label="Più qualificate">+</button></div></div>
     <div class="frow g-only"><span id="th-l">Migliori terze ripescate</span><div class="step" data-k="thirds"><button data-d="-1" aria-label="Meno ripescate">−</button><output></output><button data-d="1" aria-label="Più ripescate">+</button></div></div>
-    <div class="frow"><span>Eliminazione diretta</span><div class="seg" data-k="koAR"><button data-v="false">Gara secca</button><button data-v="true">Andata e ritorno</button></div></div>
+    <div class="frow"><span>Eliminazione diretta</span><div class="seg" data-k="koF"><button data-v="secca">Gara secca</button><button data-v="ar">Andata e ritorno</button><button data-v="arfs">Andata e ritorno, finale secca</button></div></div>
    </div>
    <p id="fprev" aria-live="polite"></p>
   </section>
@@ -307,10 +307,12 @@ const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(M
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const SAMPLE=['Real Mezzanotte','Atletico Ma Non Troppo','Dinamo Divano','Vodka Juniors','Inter Nos','Sporting Bar Sport','Borussia Birra','Longobarda'].map((n,i)=>({n,f:i<4?1:0}));
-const CUPDEF={type:'ko',ng:2,fmode:'pots',gar:false,q:2,thirds:0,koAR:false};
+const CUPDEF={type:'ko',ng:2,fmode:'pots',gar:false,q:2,thirds:0,koF:'secca'};
+const KOF={secca:['gara secca','SECCA'],ar:['andata e ritorno','A/R'],arfs:['andata e ritorno, finale secca','A/R+F.SECCA']};
+const koTxt=sh=>(KOF[S.cup.koF]||KOF.secca)[sh?1:0];
 let S={league:'Lega degli Amici',teams:SAMPLE.map(t=>({...t})),mute:false,chr:'gino',ar:false,ch:'asta',cup:{...CUPDEF}};
 try{const x=JSON.parse(localStorage.getItem('fantasorteggio1'));if(x&&Array.isArray(x.teams))S=Object.assign(S,x)}catch(e){}
-S.cup=Object.assign({...CUPDEF},S.cup||{});if(S.seeds===false)S.cup.fmode='none';delete S.seeds;
+S.cup=Object.assign({...CUPDEF},S.cup||{});if('koAR' in S.cup){if(S.cup.koAR)S.cup.koF='ar';delete S.cup.koAR}if(S.seeds===false)S.cup.fmode='none';delete S.seeds;
 S.teams.forEach(t=>{if(t.f==null)t.f=t.seed?1:0;delete t.seed});
 const save=()=>{try{localStorage.setItem('fantasorteggio1',JSON.stringify(S))}catch(e){}};
 const teams=()=>S.teams.filter(t=>t.n.trim()).map(t=>({n:t.n.trim(),f:t.f||0,seed:t.f===1}));
@@ -490,7 +492,7 @@ function ttxHTML(){const d=new Date(),clock=pad(d.getDate())+'/'+pad(d.getMonth(
  if(S.ch==='asta'){pg=201;title='ORDINE DI CHIAMATA ASTA';two=AS.order.length>10;
   rows=AS.order.length?AS.order.map((n,i)=>`<span><span class="yy">${pad(i+1)}</span> ${esc(n)}</span>`).join(''):'<span class="c">Nessuna estrazione.</span><span class="c">Premi ESTRAI sul pannello.</span>'}
  else if(S.ch==='cup'&&isGr()){({pg,title,right,rows,two}=grTTX())}
- else if(S.ch==='cup'){pg=202;if(!CP)cupInit();title=roundName(CP.n).toUpperCase();right=CP.useS?'A FASCE':'';
+ else if(S.ch==='cup'){pg=202;if(!CP)cupInit();title=roundName(CP.n).toUpperCase();right=koTxt(1);
   rows=CP.m.map((m,i)=>`<span><span class="gg">${pad(i+1)}</span> ${esc(m[0])} <span class="mm">-</span> <span class="c">${esc(m[1])}</span></span>`).join('')+(CP.bye?`<span class="yy">${esc(CP.bye)} passa il turno</span>`:'');
   if(!rows)rows='<span class="c">Nessun accoppiamento.</span><span class="c">Premi ESTRAI sul pannello.</span>'}
  else{pg=203;if(!CL||!CL.shown){title='CALENDARIO';rows='<span class="c">Calendario ancora segreto.</span><span class="c">Premi ESTRAI per la 1ª giornata.</span>'}
@@ -509,7 +511,7 @@ function grTTX(){const P=grPages();ttxCup=Math.min(ttxCup,P.length-1);const k=P[
   rows:GR.groups.slice(o*4,o*4+4).map((g,j)=>`<div class="gblk"><span class="yy">GIRONE ${L(o*4+j)}</span>${g.length?g.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="c">da sorteggiare</span>'}</div>`).join('')}}
  if(k.startsWith('cal')){const g=+k.slice(3),R=GR.cal[g];const nl=R.reduce((s,gi)=>s+1+gi.length,0);return{pg:204,title:'GIRONE '+L(g)+(S.cup.gar?' · A/R':''),right,two:nl>10,
   rows:R.map((gi,i)=>{const r=gi.find(m=>!real(m));return `<div class="gblk sm"><span class="gg">${i+1}ª giornata</span>${gi.filter(real).map(m=>`<span>${esc(m[0])} <span class="mm">-</span> <span class="c">${esc(m[1])}</span></span>`).join('')}${r?`<span class="yy">Riposa: ${esc(r[0]??r[1])}</span>`:''}</div>`}).join('')}}
- const K=GR.ko;return{pg:205,title:roundName(K.P).toUpperCase(),right:(S.cup.koAR?'A/R ':'SECCA ')+right,
+ const K=GR.ko;return{pg:205,title:roundName(K.P).toUpperCase(),right:koTxt(1)+' '+right,
   rows:K.pairs.map(p=>`<span>${esc(p[0])} <span class="mm">-</span> <span class="c">${esc(p[1])}</span></span>`).join('')+K.pass.map(l=>`<span class="yy">${esc(l)} passa il turno</span>`).join('')+`<span class="gg">${K.n} qualificate</span>`}}
 let ttxT=0;
 function renderTTX(){if(!txt)return;$('#ttx').innerHTML=ttxHTML()}
@@ -592,10 +594,10 @@ function renderFormula(){const c=S.cup,g=c.type==='groups',n=names().length;
  $('#th-l').textContent='Migliori '+(c.q+1)+'ª ripescate';
  const p=$('#fprev');let t,err=false;
  if(n<4){t='Servono almeno 4 squadre.';err=true}
- else if(!g){const sd=c.fmode!=='none'?teams().filter(x=>x.f===1).length:0;t=`${roundName(n)} a eliminazione diretta tra ${n} squadre`+(sd?`, ${sd} in fascia 1`:', urna unica')+(c.koAR?', andata e ritorno.':', gara secca.')}
+ else if(!g){const sd=c.fmode!=='none'?teams().filter(x=>x.f===1).length:0;t=`${roundName(n)} a eliminazione diretta tra ${n} squadre`+(sd?`, ${sd} in fascia 1`:', urna unica')+', '+koTxt()+'.'}
  else{const r=groupPlan();if(r.err){t=r.err;err=true}
   else{const sz=sizesOf(n,c.ng),eq=sz.every(x=>x===sz[0]);const prev=GR;GR={G:c.ng,size:sz};const K=koBracket();GR=prev;
-   t=`${c.ng} gironi ${eq?'da '+sz[0]:'('+sz.join('-')+')'}, ${c.gar?'andata e ritorno':'solo andata'}. Passano ${K.n} squadre: ${roundName(K.P).toLowerCase()}${K.pass.length?' con '+K.pass.length+' qualificate direttamente al turno dopo':''}, ${c.koAR?'andata e ritorno':'gara secca'}.`}}
+   t=`${c.ng} gironi ${eq?'da '+sz[0]:'('+sz.join('-')+')'}, ${c.gar?'andata e ritorno':'solo andata'}. Passano ${K.n} squadre: ${roundName(K.P).toLowerCase()}${K.pass.length?' con '+K.pass.length+' qualificate direttamente al turno dopo':''}, ${koTxt()}.`}}
  p.textContent=t;p.classList.toggle('err',err)}
 document.querySelector('.fm').onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.closest('.seg,.step');if(!s)return;const k=s.dataset.k,c=S.cup;
  if(s.classList.contains('seg')){const v=b.dataset.v;c[k]=v==='true'?true:v==='false'?false:v}
@@ -616,9 +618,9 @@ async function share(){let title,lines=[];
  if(S.ch==='asta'){title='ORDINE DI CHIAMATA ASTA';lines=AS.order.map((n,i)=>[[pad(i+1)+' ','#ffd23f'],[n,'#fff']])}
  else if(S.ch==='cup'&&isGr()){title='COPPA · GIRONI';const H=t=>[[t,'#000','#00c8ff']];
   GR.groups.forEach((g,i)=>{if(!g.length)return;lines.push(H('Girone '+L(i)));g.forEach(n=>lines.push([[n,'#fff']]))});
-  if(GR.cal){lines.push(H(roundName(GR.ko.P)+(S.cup.koAR?' · andata e ritorno':' · gara secca')));GR.ko.pairs.forEach(p=>lines.push([[p[0],'#fff'],[' - ','#ff6bff'],[p[1],'#00e5ff']]));GR.ko.pass.forEach(l=>lines.push([[l+' passa il turno','#ffd23f']]));
+  if(GR.cal){lines.push(H(roundName(GR.ko.P)+' · '+koTxt()));GR.ko.pairs.forEach(p=>lines.push([[p[0],'#fff'],[' - ','#ff6bff'],[p[1],'#00e5ff']]));GR.ko.pass.forEach(l=>lines.push([[l+' passa il turno','#ffd23f']]));
    GR.cal.forEach((R,g)=>{lines.push(H('Calendario girone '+L(g)));R.forEach((gi,i)=>lines.push([[(i+1)+'ª: ','#5dff6e'],[gi.filter(real).map(m=>m[0]+'-'+m[1]).join(' · '),'#fff']]))})}}
- else if(S.ch==='cup'){title=roundName(CP.n).toUpperCase();lines=CP.m.map((m,i)=>[[pad(i+1)+' ','#5dff6e'],[m[0],'#fff'],[' - ','#ff6bff'],[m[1],'#00e5ff']]);if(CP.bye)lines.push([[CP.bye+' passa il turno','#ffd23f']])}
+ else if(S.ch==='cup'){title=roundName(CP.n).toUpperCase()+' · '+koTxt(1);lines=CP.m.map((m,i)=>[[pad(i+1)+' ','#5dff6e'],[m[0],'#fff'],[' - ','#ff6bff'],[m[1],'#00e5ff']]);if(CP.bye)lines.push([[CP.bye+' passa il turno','#ffd23f']])}
  else{title='CALENDARIO';CL.R.slice(0,CL.shown).forEach((g,i)=>{lines.push([[(i+1)+'ª giornata','#000','#00c8ff']]);g.forEach(m=>lines.push(real(m)?[[m[0],'#fff'],[' - ','#ff6bff'],[m[1],'#00e5ff']]:[['Riposa: '+(m[0]??m[1]),'#ffd23f']]))})}
  shareText=title+' – '+S.league+'\n'+lines.map(l=>l.map(p=>p[0]).join('')).join('\n');
  try{await document.fonts.load('40px VT323')}catch(e){}
