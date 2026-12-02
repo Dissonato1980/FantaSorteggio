@@ -2,7 +2,7 @@
 
 I sorteggi del fantacalcio in diretta, su un televisore anni '80: ordine dell'asta, coppa (eliminazione diretta o gironi) e calendario, con i conduttori che pescano dall'urna e il Televideo per i risultati.
 
-**Provala:** https://dissonato1980.github.io/fantasorteggio/
+**Provala:** https://dissonato1980.github.io/FantaSorteggio/
 
 Sul telefono apri il link e scegli "Aggiungi a schermata Home": parte a schermo intero, in orizzontale, e funziona anche offline.
 
