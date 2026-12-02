@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+          cache: gradle
 
       - name: Installa le dipendenze
         run: npm ci
@@ -34,7 +35,9 @@ jobs:
 
       - name: APK di prova
         working-directory: android
-        run: ./gradlew assembleDebug --no-daemon
+        # Riprova fino a 3 volte: a volte Maven Central risponde 429 (troppe richieste).
+        run: |
+          for i in 1 2 3; do ./gradlew assembleDebug --no-daemon && exit 0; echo "Tentativo $i fallito, riprovo tra 30 s"; sleep 30; done; exit 1
 
       - uses: actions/upload-artifact@v5
         with:
