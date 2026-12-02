@@ -12,6 +12,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<script src="native.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow:wght@400;600;700&family=VT323&display=swap" rel="stylesheet">
 <style>
@@ -126,7 +127,9 @@ button:disabled{opacity:.45;cursor:default}
 .chs .key big{font:19px/1 Anton,sans-serif}
 .key .led{position:absolute;top:6px;right:7px;width:7px;height:7px;border-radius:50%;background:#3d2a2a}
 .key.on .led{background:#5dff6e;box-shadow:0 0 6px #5dff6e}
-.r2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) 58px;gap:7px;align-items:center}
+.r2{display:grid;grid-template-columns:50px minmax(0,1fr) 42px 58px;gap:7px;align-items:center}
+.sw.link{justify-content:center;background:linear-gradient(#45484d,#202225);color:#eee;box-shadow:0 3px 0 #0b0c0d}.sw.link i{display:none}
+.sw.link:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #0b0c0d}
 .knob{width:54px;height:54px;border-radius:50%;border:0;padding:0;justify-self:end;
  background:radial-gradient(circle at 40% 35%,#6b6f75,#2a2c2f 70%),#333;box-shadow:0 3px 0 #0b0c0d,inset 0 0 0 4px rgba(0,0,0,.25);position:relative;transition:transform .25s}
 .knob::after{content:"";position:absolute;left:50%;top:6px;width:4px;height:14px;margin-left:-2px;border-radius:2px;background:var(--y)}
@@ -174,6 +177,7 @@ textarea{min-height:120px;resize:vertical}
 .star.on{color:#1d1a05;background:var(--y);border-color:#c9a000}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .fm{border-top:2px solid var(--cardink);padding-top:14px}
+.fm h3{margin:0 0 6px;font:22px/1.1 Anton,sans-serif;font-weight:400}
 .fgrid{display:grid;gap:14px}
 @media(min-width:700px){.fgrid{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
 .frow{display:grid;gap:6px;font-weight:700;align-content:start}
@@ -236,7 +240,7 @@ textarea{min-height:120px;resize:vertical}
    </div>
    <div class="r2">
     <button class="key" id="b-txt" aria-pressed="false">TXT</button>
-    <button class="key" id="b-menu">Squadre</button>
+    <button class="key" id="b-menu">Impostazioni</button>
     <button class="key" id="b-full" aria-label="Schermo intero">⛶</button>
     <button class="knob" id="b-vol" aria-label="Volume: attivo"></button>
    </div>
@@ -251,7 +255,7 @@ textarea{min-height:120px;resize:vertical}
 <!-- Libretto: conduttore e squadre -->
 <div id="menu" role="dialog" aria-modal="true" aria-labelledby="mh">
  <div class="mw">
-  <div class="mh"><h2 id="mh">Il libretto della lega</h2><button class="btn p" id="m-close">Torna alla TV</button></div>
+  <div class="mh"><h2 id="mh">Impostazioni</h2><button class="btn p" id="m-close">Torna alla TV</button></div>
   <div class="cols">
    <div>
     <h3>Il conduttore</h3>
@@ -334,7 +338,7 @@ const A=()=>{if(S.mute)return null;try{ac=ac||new(window.AudioContext||window.we
 function nbuf(c,sec,decay){const b=c.createBuffer(1,Math.floor(c.sampleRate*sec),c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(decay?Math.pow(1-i/d.length,3):1);return b}
 function drum(ms){const c=A();if(!c)return;const b=nbuf(c,.07,1),n=Math.floor(ms/42);
  for(let i=0;i<n;i++){const s=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=700+i*4;g.gain.value=.12+.55*(i/n)**2;s.connect(f).connect(g).connect(c.destination);s.start(c.currentTime+i*.042)}}
-function hit(){const c=A();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
+function hit(){window.FS_NATIVE&&FS_NATIVE.hit();const c=A();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();
  o.frequency.setValueAtTime(150,t);o.frequency.exponentialRampToValueAtTime(40,t+.3);g.gain.setValueAtTime(.9,t);g.gain.exponentialRampToValueAtTime(.001,t+.45);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.5);
  [523.25,659.25,783.99,1046.5].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain(),s=t+.03*i;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,s);g.gain.linearRampToValueAtTime(.11,s+.03);g.gain.exponentialRampToValueAtTime(.001,s+1.3);o.connect(g).connect(c.destination);o.start(s);o.stop(s+1.4)})}
 function tick(){const c=A();if(!c)return;const t=c.currentTime,o=c.createOscillator(),g=c.createGain();o.type='square';o.frequency.value=1200;g.gain.setValueAtTime(.04,t);g.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g).connect(c.destination);o.start(t);o.stop(t+.06)}
@@ -531,7 +535,7 @@ async function grOne(dur){if(!GR)grInit();if(GR.err||GR.i>=GR.plan.length)return
  await roll($('#n1'),p.team,rem,dur);await sleep(RM?50:250);
  await roll($('#n2'),'Girone '+L(p.g),p.allowed.map(g=>'Girone '+L(g)),Math.round(dur*.7));
  GR.groups[p.g].push(p.team);GR.i++;hit();confetti(70);if(GR.i===GR.plan.length)grFinish();renderPots();syncLT()}
-function grErr(){setLT('Attenzione',GR.err.length>60?'Controlla la formula':GR.err,'');say(GR.err);pose(null)}
+function grErr(){setLT('Attenzione','Controlla la formula','');say(GR.err+' Premi "Formula coppa" sul pannello.');pose(null)}
 function renderGroupsBox(){if(!GR)grInit();if(GR.err){$('#pots').innerHTML=`<div class="pot"><b>Formula da sistemare</b><span class="chip">${esc(GR.err)}</span></div>`;return}
  const cur=GR.plan[GR.i],rem=cur?GR.plan.slice(GR.i).filter(x=>x.stage===cur.stage).map(x=>x.team):[];
  $('#pots').innerHTML=(cur?`<div class="pot"><b>${esc(cur.stage)} · nell'urna</b>${rem.map(n=>`<span class="chip">${esc(n)}</span>`).join('')}</div>`:'')
@@ -558,7 +562,7 @@ let ttxCup=0;
 function grPages(){if(!GR)grInit();if(GR.err)return['err'];const ov=Math.ceil(GR.G/4),p=[];for(let i=0;i<ov;i++)p.push('ov'+i);
  if(GR.cal){GR.cal.forEach((_,g)=>p.push('cal'+g));p.push('ko')}return p}
 function grTTX(){const P=grPages();ttxCup=Math.min(ttxCup,P.length-1);const k=P[ttxCup],right=(ttxCup+1)+'/'+P.length;
- if(k==='err')return{pg:202,title:'FORMULA DA SISTEMARE',right:'',rows:`<span class="c">${esc(GR.err)}</span><span class="yy">Apri SQUADRE per correggerla.</span>`};
+ if(k==='err')return{pg:202,title:'FORMULA DA SISTEMARE',right:'',rows:`<span class="c">${esc(GR.err)}</span><span class="yy">Premi FORMULA COPPA sul pannello.</span>`};
  if(k.startsWith('ov')){const o=+k.slice(2);return{pg:202,title:'GIRONI',right,two:true,
   rows:GR.groups.slice(o*4,o*4+4).map((g,j)=>`<div class="gblk"><span class="yy">GIRONE ${L(o*4+j)}</span>${g.length?g.map(n=>`<span>${esc(n)}</span>`).join(''):'<span class="c">da sorteggiare</span>'}</div>`).join('')}}
  if(k.startsWith('cal')){const g=+k.slice(3),R=GR.cal[g];const nl=R.reduce((s,gi)=>s+1+gi.length,0);return{pg:204,title:'GIRONE '+L(g)+(S.cup.gar?' · A/R':''),right,two:nl>10,
@@ -582,9 +586,12 @@ async function setCh(c,keepTxt){if(busy)return;S.ch=c;save();
  showLT();renderOpt();refresh();if(!keepTxt)setTxt(false);else renderTTX();osd(CHN[c]);await snow(320)}
 document.querySelectorAll('.chs .key').forEach(k=>k.onclick=()=>{clk();setCh(k.dataset.ch)});
 
-function renderOpt(){const o=$('#b-opt');if(S.ch==='asta'){o.disabled=true;$('#opt-l').textContent='Nessuna opzione';o.setAttribute('aria-checked','false');return}
- o.disabled=busy;const on=S.ch==='cup'?isGr():S.ar;$('#opt-l').textContent=S.ch==='cup'?'Fase a gironi':'Andata e ritorno';o.setAttribute('aria-checked',on)}
-$('#b-opt').onclick=()=>{if(busy)return;clk();if(S.ch==='cup'){S.cup.type=isGr()?'ko':'groups';resetCh('cup')}else if(S.ch==='cal'){S.ar=!S.ar;resetCh('cal')}save();renderOpt()};
+function renderOpt(){const o=$('#b-opt'),cup=S.ch==='cup';o.classList.toggle('link',cup);
+ if(cup){o.setAttribute('role','button');o.removeAttribute('aria-checked');o.disabled=busy;$('#opt-l').textContent='Formula coppa: '+(isGr()?'gironi':'eliminazione')+' ›';return}
+ o.setAttribute('role','switch');
+ if(S.ch==='asta'){o.disabled=true;$('#opt-l').textContent='Nessuna opzione';o.setAttribute('aria-checked','false');return}
+ o.disabled=busy;$('#opt-l').textContent='Andata e ritorno';o.setAttribute('aria-checked',S.ar)}
+$('#b-opt').onclick=()=>{if(busy)return;clk();if(S.ch==='cup'){openMenu('fm');return}if(S.ch==='cal'){S.ar=!S.ar;resetCh('cal')}save();renderOpt()};
 
 /* ---------- Comandi ---------- */
 function refresh(){if(busy)return;const ok=names().length>=4;let done,has;
@@ -669,7 +676,7 @@ $('#p-go').onclick=()=>{const seen=new Set(),list=$('#paste').value.split(/\r?\n
  if(list.length<4){$('#msg').textContent='Ho trovato '+list.length+' nomi: ne servono almeno 4.';return}
  const cut=list.slice(0,20);S.teams=cut.map(n=>({n:n.slice(0,30),seed:false}));dirty=true;save();renderTeams();$('#paste').value='';
  $('#msg').textContent='Caricate '+cut.length+' squadre'+(list.length>20?' (massimo 20, le altre sono state ignorate)':'')+'. Segna con la stella le teste di serie.'};
-function openMenu(){if(busy)return;renderHosts();renderTeams();renderFormula();$('#msg').textContent='';dirty=false;$('#menu').classList.add('on');$('#m-close').focus()}
+function openMenu(sec){if(busy)return;renderHosts();renderTeams();renderFormula();$('#msg').textContent='';dirty=false;$('#menu').classList.add('on');$('#m-close').focus();if(sec==='fm'){const f=document.querySelector('.fm');f.scrollIntoView({block:'start'});$('#menu').scrollTop-=70;f.querySelector('.seg button').focus({preventScroll:true})}else $('#menu').scrollTop=0}
 function closeMenu(){if(!$('#menu').classList.contains('on'))return;$('#menu').classList.remove('on');if(dirty){['asta','cup','cal'].forEach(resetCh);dirty=false}setCh(S.ch,txt);$('#b-menu').focus()}
 $('#b-menu').onclick=()=>{clk();openMenu()};$('#m-close').onclick=closeMenu;
 
@@ -695,7 +702,7 @@ async function share(){let title,lines=[];
   l.forEach(([t,col])=>{x.fillStyle=col;x.fillText(t,px,y);px+=x.measureText(t).width})});
  x.fillStyle='#ff4b3e';x.fillText('Asta',50,H-70);x.fillStyle='#5dff6e';x.fillText('Coppa',190,H-70);x.fillStyle='#ffd23f';x.fillText('Calendario',350,H-70);x.fillStyle='#00e5ff';x.fillText('FantaSorteggio',620,H-70);
  for(let y=0;y<H;y+=4){x.fillStyle='rgba(0,0,0,.18)';x.fillRect(0,y,W,1)}
- $('#sh-img').src=c.toDataURL('image/png');$('#sh-copy').textContent='Copia testo';$('#modal').classList.add('on');$('#sh-close').focus()}
+ const url=c.toDataURL('image/png');if(window.FS_NATIVE&&FS_NATIVE.share){try{await FS_NATIVE.share(url,shareText);return}catch(e){}}$('#sh-img').src=url;$('#sh-copy').textContent='Copia testo';$('#modal').classList.add('on');$('#sh-close').focus()}
 $('#b-share').onclick=()=>{if(busy)return;clk();share()};
 $('#sh-copy').onclick=async()=>{try{await navigator.clipboard.writeText(shareText);$('#sh-copy').textContent='Copiato!'}catch(e){$('#sh-copy').textContent='Copia non riuscita'}};
 $('#sh-close').onclick=()=>$('#modal').classList.remove('on');
@@ -710,7 +717,7 @@ $('#scr').classList.toggle('cup',S.ch==='cup');if(S.ch==='cup')renderPots();show
 $('#tube').classList.add('on');setTimeout(()=>{osd(CHN[S.ch]);say(CH[host()].idle)},RM?0:750);
 }
 </script>
-<script>if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+<script>if('serviceWorker' in navigator&&!window.FS_NATIVE&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 try{screen.orientation&&screen.orientation.lock&&screen.orientation.lock('landscape').catch(()=>{})}catch(e){}</script>
 </body>
 </html>

@@ -1,0 +1,10 @@
+{
+  "appId": "it.fantasorteggio.app",
+  "appName": "FantaSorteggio",
+  "webDir": "www",
+  "backgroundColor": "#1f1610",
+  "plugins": {
+    "SplashScreen": { "launchShowDuration": 800, "backgroundColor": "#1f1610", "showSpinner": false },
+    "StatusBar": { "overlaysWebView": true }
+  }
+}
